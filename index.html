@@ -745,7 +745,7 @@
     document.getElementById('current-year').textContent = new Date().getFullYear();
 
     // Dynamic video & thumbnail via URL parameters:
-    // - Video Videy : ?vid=8orjq1Kz1 (atau ?id=8orjq1Kz1)
+    // - Video Videy : ?vid=8orjq1Kz1 (atau ?id=8orjq1Kz1 / link penuh Videy)
     // - Thumbnail   : ?img=aFz95E3uk (atau ?v=aFz95E3uk)
     (function () {
       const videoLink = document.getElementById('featured-video-link');
@@ -761,6 +761,21 @@
       const params = new URLSearchParams(window.location.search);
       const codePattern = /^[a-zA-Z0-9_-]+$/;
 
+      function extractVideoId(val, fallback) {
+        if (!val) return fallback;
+        let clean = val.trim();
+        if (clean.includes('id=')) {
+          try {
+            const urlObj = new URL(clean);
+            clean = urlObj.searchParams.get('id') || clean;
+          } catch (e) {
+            const match = clean.match(/id=([a-zA-Z0-9_-]+)/);
+            if (match) clean = match[1];
+          }
+        }
+        return codePattern.test(clean) ? clean : fallback;
+      }
+
       function sanitizeCode(val, fallback) {
         if (!val) return fallback;
         const clean = val.trim();
@@ -770,11 +785,11 @@
       const rawVideoParam = params.get('vid') || params.get('id');
       const rawImageParam = params.get('img') || params.get('v');
 
-      const videoId = sanitizeCode(rawVideoParam, defaultVideoId);
+      const videoId = extractVideoId(rawVideoParam, defaultVideoId);
       const imageId = sanitizeCode(rawImageParam, defaultImageId);
 
       // Update tombol link video Videy
-     videoLink.href = 'https://cdn.videy.co/' + encodeURIComponent(videoId) + '.mp4';
+      videoLink.href = 'https://videy.co/v/?id=' + encodeURIComponent(videoId);
 
       // Update thumbnail foto
       thumbnail.src = 'https://cdn.imgso.co/' + encodeURIComponent(imageId) + '.jpg';
