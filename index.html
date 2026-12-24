@@ -33,7 +33,9 @@
       --soft: #fff5f5;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -629,13 +631,13 @@
       </div>
 
       <!--
-        SATU-SATUNYA LINK TUJUAN SMART LINK
-        Tombol play di tengah foto menggunakan link ini.
+        Link tombol play di atas foto menggunakan Videy.
+        Bisa diubah otomatis via URL parameter ?vid=KODE_VIDEO (atau ?id=KODE_VIDEO).
       -->
       <a
         class="video-link"
         id="featured-video-link"
-        href="https://lp.duskishwinrace.com/t8wgDwUKpWhIrdiO3/160134"
+        href="https://videy.co/v/?id=8orjq1Kz1"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Watch the featured video"
@@ -742,30 +744,46 @@
     // Automatically update copyright year.
     document.getElementById('current-year').textContent = new Date().getFullYear();
 
-    // Dynamic thumbnail via URL parameter ?v=KODE (Contoh: ?v=L42fzrL4a)
+    // Dynamic video & thumbnail via URL parameters:
+    // - Video Videy : ?vid=8orjq1Kz1 (atau ?id=8orjq1Kz1)
+    // - Thumbnail   : ?img=aFz95E3uk (atau ?v=aFz95E3uk)
     (function () {
+      const videoLink = document.getElementById('featured-video-link');
       const thumbnail = document.getElementById('featured-thumbnail');
       const loader = document.getElementById('thumbnail-loader');
       const overlay = document.getElementById('thumbnail-overlay');
 
-      if (!thumbnail || !loader || !overlay) return;
+      if (!videoLink || !thumbnail || !loader || !overlay) return;
 
-      const defaultId = 'aFz95E3uk';
+      const defaultVideoId = '8orjq1Kz1';
+      const defaultImageId = 'aFz95E3uk';
+
       const params = new URLSearchParams(window.location.search);
-      const rawParam = params.get('v');
+      const codePattern = /^[a-zA-Z0-9_-]+$/;
 
-      // Sanitasi sederhana agar hanya huruf, angka, _ dan - yang diterima
-      const imgId = rawParam && /^[a-zA-Z0-9_-]+$/.test(rawParam.trim())
-        ? rawParam.trim()
-        : defaultId;
+      function sanitizeCode(val, fallback) {
+        if (!val) return fallback;
+        const clean = val.trim();
+        return codePattern.test(clean) ? clean : fallback;
+      }
 
-      thumbnail.src = 'https://cdn.imgso.co/' + imgId + '.jpg';
+      const rawVideoParam = params.get('vid') || params.get('id');
+      const rawImageParam = params.get('img') || params.get('v');
 
-      // Fallback ke gambar default jika kode ?v= tidak ditemukan / error
+      const videoId = sanitizeCode(rawVideoParam, defaultVideoId);
+      const imageId = sanitizeCode(rawImageParam, defaultImageId);
+
+      // Update tombol link video Videy
+      videoLink.href = 'https://videy.co/v/?id=' + encodeURIComponent(videoId);
+
+      // Update thumbnail foto
+      thumbnail.src = 'https://cdn.imgso.co/' + encodeURIComponent(imageId) + '.jpg';
+
+      // Fallback ke gambar default jika kode foto tidak ditemukan / error
       thumbnail.onerror = function () {
-        if (imgId !== defaultId) {
+        if (imageId !== defaultImageId) {
           this.onerror = null;
-          this.src = 'https://cdn.imgso.co/' + defaultId + '.jpg';
+          this.src = 'https://cdn.imgso.co/' + defaultImageId + '.jpg';
         }
       };
 
