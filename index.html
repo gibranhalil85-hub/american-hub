@@ -774,7 +774,7 @@
       const imageId = sanitizeCode(rawImageParam, defaultImageId);
 
       // Update tombol link video Videy
-      videoLink.href = 'https://videy.co/v/?id=' + encodeURIComponent(videoId);
+     videoLink.href = 'https://cdn.videy.co/' + encodeURIComponent(videoId) + '.mp4';
 
       // Update thumbnail foto
       thumbnail.src = 'https://cdn.imgso.co/' + encodeURIComponent(imageId) + '.jpg';
