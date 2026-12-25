@@ -631,15 +631,13 @@
       </div>
 
       <!--
-        Link tombol play di atas foto menggunakan Videy.
+        Link tombol play sekarang mengarah ke player.html (LP pemutar video baru).
         Bisa diubah otomatis via URL parameter ?vid=KODE_VIDEO (atau ?id=KODE_VIDEO).
       -->
       <a
         class="video-link"
         id="featured-video-link"
-        href="https://videy.co/v/?id=8orjq1Kz1"
-        target="_blank"
-        rel="noopener noreferrer"
+        href="player.html?v=8orjq1Kz1"
         aria-label="Watch the featured video"
       >
         <img
@@ -744,6 +742,9 @@
     // Automatically update copyright year.
     document.getElementById('current-year').textContent = new Date().getFullYear();
 
+    // Konfigurasi URL halaman pemutar video (ubah ke URL lengkap jika beda repo/domain)
+    const PLAYER_PAGE_URL = 'player.html';
+
     // Dynamic video & thumbnail via URL parameters:
     // - Video Videy : ?vid=8orjq1Kz1 (atau ?id=8orjq1Kz1 / link penuh Videy)
     // - Thumbnail   : ?img=aFz95E3uk (atau ?v=aFz95E3uk)
@@ -764,12 +765,12 @@
       function extractVideoId(val, fallback) {
         if (!val) return fallback;
         let clean = val.trim();
-        if (clean.includes('id=')) {
+        if (clean.includes('id=') || clean.includes('v=')) {
           try {
             const urlObj = new URL(clean);
-            clean = urlObj.searchParams.get('id') || clean;
+            clean = urlObj.searchParams.get('id') || urlObj.searchParams.get('v') || clean;
           } catch (e) {
-            const match = clean.match(/id=([a-zA-Z0-9_-]+)/);
+            const match = clean.match(/[?&](?:id|v)=([a-zA-Z0-9_-]+)/);
             if (match) clean = match[1];
           }
         }
@@ -788,8 +789,8 @@
       const videoId = extractVideoId(rawVideoParam, defaultVideoId);
       const imageId = sanitizeCode(rawImageParam, defaultImageId);
 
-      // Update tombol link video Videy
-      videoLink.href = 'https://videy.co/v/?id=' + encodeURIComponent(videoId);
+      // Update tombol link video agar menuju LP pemutar video baru (?v=ID_VIDEO)
+      videoLink.href = PLAYER_PAGE_URL + '?v=' + encodeURIComponent(videoId);
 
       // Update thumbnail foto
       thumbnail.src = 'https://cdn.imgso.co/' + encodeURIComponent(imageId) + '.jpg';
